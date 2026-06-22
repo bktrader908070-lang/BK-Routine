@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="ur" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BK Routine">
+<link rel="manifest" href="manifest.json">
+<title>BK Routine</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #12121a;
+    --bg3: #1a1a26;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --accent3: #43e97b;
+    --accent4: #f7971e;
+    --gold: #ffd700;
+    --text: #f0f0ff;
+    --text2: #9090b0;
+    --card: #16161f;
+    --border: #2a2a3a;
+    --namaz: #6c63ff;
+    --exercise: #43e97b;
+    --food: #f7971e;
+    --water: #38b2f7;
+    --youtube: #ff4444;
+    --sleep: #9b59b6;
+    --quran: #ffd700;
+    --rest: #9090b0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* SPLASH */
+  #splash {
+    position: fixed; inset: 0;
+    background: var(--bg);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 1000;
+    transition: opacity 0.5s;
+  }
+  #splash .logo-big {
+    font-size: 5rem; font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: -2px;
+  }
+  #splash .tagline { color: var(--text2); margin-top: 8px; font-size: 0.9rem; letter-spacing: 2px; text-transform: uppercase; }
+  #splash .loader {
+    width: 60px; height: 4px; background: var(--bg3);
+    border-radius: 2px; margin-top: 40px; overflow: hidden;
+  }
+  #splash .loader-bar {
+    height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px; animation: load 1.5s ease forwards;
+  }
+  @keyframes load { from { width: 0 } to { width: 100% } }
+
+  /* HEADER */
+  .header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px;
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .header-logo { font-size: 1.5rem; font-weight: 700; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .header-date { font-size: 0.75rem; color: var(--text2); text-align: right; }
+  .header-day { font-size: 1rem; font-weight: 600; color: var(--text); }
+
+  /* NAV */
+  .nav {
+    display: flex;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    flex: none; padding: 12px 20px;
+    background: none; border: none; color: var(--text2);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.8rem; font-weight: 500;
+    cursor: pointer; white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .nav-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* PAGES */
+  .page { display: none; padding: 16px; padding-bottom: 100px; }
+  .page.active { display: block; }
+
+  /* TODAY PAGE */
+  .day-selector {
+    display: flex; gap: 8px; overflow-x: auto;
+    scrollbar-width: none; padding-bottom: 4px; margin-bottom: 16px;
+  }
+  .day-selector::-webkit-scrollbar { display: none; }
+  .day-chip {
+    flex: none; padding: 8px 16px;
+    border-radius: 20px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text2);
+    font-size: 0.8rem; font-weight: 500; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .day-chip.active {
+    background: var(--accent); color: white; border-color: var(--accent);
+  }
+  .day-chip.today { border-color: var(--accent); color: var(--accent); }
+
+  /* TIMELINE */
+  .timeline { position: relative; }
+  .timeline-item {
+    display: flex; gap: 12px; margin-bottom: 8px;
+    position: relative;
+  }
+  .timeline-time {
+    width: 70px; flex-shrink: 0;
+    font-size: 0.75rem; color: var(--text2);
+    padding-top: 14px; text-align: right;
+    font-weight: 500;
+  }
+  .timeline-line {
+    display: flex; flex-direction: column; align-items: center;
+    flex-shrink: 0;
+  }
+  .timeline-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    flex-shrink: 0; margin-top: 14px;
+    box-shadow: 0 0 8px currentColor;
+  }
+  .timeline-connector {
+    width: 2px; flex: 1; background: var(--border);
+    min-height: 8px;
+  }
+  .timeline-card {
+    flex: 1; background: var(--card);
+    border-radius: 12px; padding: 12px 14px;
+    border: 1px solid var(--border);
+    cursor: pointer; transition: all 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .timeline-card:active { transform: scale(0.98); }
+  .timeline-card.done { opacity: 0.5; }
+  .timeline-card.done::after {
+    content: '✓'; position: absolute; right: 12px; top: 50%;
+    transform: translateY(-50%); font-size: 1.2rem; color: var(--accent3);
+  }
+  .timeline-card.current {
+    border-color: var(--accent);
+    box-shadow: 0 0 20px rgba(108,99,255,0.2);
+  }
+  .timeline-card.current::before {
+    content: 'ABHI'; position: absolute; right: 12px; top: 8px;
+    font-size: 0.6rem; background: var(--accent); color: white;
+    padding: 2px 6px; border-radius: 4px; font-weight: 700;
+  }
+  .card-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 2px; }
+  .card-sub { font-size: 0.75rem; color: var(--text2); }
+  .card-accent { width: 4px; height: 100%; position: absolute; left: 0; top: 0; border-radius: 12px 0 0 12px; }
+
+  /* WATER TRACKER */
+  .water-section {
+    background: var(--card); border-radius: 16px;
+    border: 1px solid var(--border); padding: 20px;
+    margin-bottom: 16px;
+  }
+  .water-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .water-title { font-size: 1rem; font-weight: 600; }
+  .water-count { font-size: 0.85rem; color: var(--water); font-weight: 600; }
+  .water-glasses { display: flex; flex-wrap: wrap; gap: 8px; }
+  .glass {
+    width: 44px; height: 52px;
+    border: 2px solid var(--border); border-radius: 6px;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    overflow: hidden; position: relative; background: var(--bg3);
+  }
+  .glass.filled { border-color: var(--water); }
+  .glass-fill {
+    width: 100%; background: linear-gradient(180deg, #38b2f7aa, #38b2f7);
+    transition: height 0.3s ease;
+  }
+  .glass-icon { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+  .water-progress { margin-top: 12px; }
+  .water-bar-bg { height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+  .water-bar { height: 100%; background: linear-gradient(90deg, var(--water), #6ec6f5); border-radius: 3px; transition: width 0.3s; }
+  .water-label { font-size: 0.7rem; color: var(--text2); margin-top: 4px; }
+
+  /* EXERCISE PAGE */
+  .section-title {
+    font-size: 1.1rem; font-weight: 700; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .exercise-card {
+    background: var(--card); border-radius: 14px;
+    border: 1px solid var(--border); padding: 16px;
+    margin-bottom: 10px;
+  }
+  .exercise-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .exercise-name { font-size: 0.95rem; font-weight: 600; }
+  .exercise-muscle { font-size: 0.7rem; color: var(--accent3); background: rgba(67,233,123,0.1); padding: 3px 8px; border-radius: 8px; }
+  .sets-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .set-chip {
+    padding: 6px 12px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--bg3);
+    font-size: 0.75rem; color: var(--text2); cursor: pointer;
+    transition: all 0.2s;
+  }
+  .set-chip.done { background: var(--accent3); border-color: var(--accent3); color: #000; font-weight: 600; }
+  .rest-badge {
+    background: rgba(108,99,255,0.15); border: 1px solid var(--accent);
+    border-radius: 12px; padding: 20px; text-align: center;
+    color: var(--accent); font-weight: 600;
+  }
+
+  /* DIET PAGE */
+  .meal-card {
+    background: var(--card); border-radius: 14px;
+    border: 1px solid var(--border); padding: 16px;
+    margin-bottom: 10px;
+  }
+  .meal-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .meal-icon { font-size: 1.5rem; }
+  .meal-title { font-size: 0.95rem; font-weight: 600; }
+  .meal-time { font-size: 0.75rem; color: var(--text2); }
+  .meal-items { display: flex; flex-direction: column; gap: 6px; }
+  .meal-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.85rem; color: var(--text2);
+  }
+  .meal-item::before { content: '•'; color: var(--accent4); font-size: 1rem; }
+  .avoid-section { margin-top: 16px; }
+  .avoid-title { font-size: 0.85rem; font-weight: 600; color: var(--accent2); margin-bottom: 8px; }
+  .avoid-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .avoid-chip {
+    padding: 4px 10px; border-radius: 8px;
+    background: rgba(255,101,132,0.1); border: 1px solid rgba(255,101,132,0.3);
+    font-size: 0.75rem; color: var(--accent2);
+  }
+
+  /* ALARM PAGE */
+  .alarm-card {
+    background: var(--card); border-radius: 14px;
+    border: 1px solid var(--border); padding: 16px;
+    margin-bottom: 10px; display: flex;
+    align-items: center; justify-content: space-between;
+  }
+  .alarm-info { display: flex; align-items: center; gap: 12px; }
+  .alarm-icon { font-size: 1.5rem; }
+  .alarm-name { font-size: 0.9rem; font-weight: 600; }
+  .alarm-time-text { font-size: 0.8rem; color: var(--text2); margin-top: 2px; }
+  .toggle {
+    width: 48px; height: 26px; border-radius: 13px;
+    background: var(--bg3); border: 1px solid var(--border);
+    cursor: pointer; position: relative; transition: all 0.3s;
+    flex-shrink: 0;
+  }
+  .toggle.on { background: var(--accent); border-color: var(--accent); }
+  .toggle::after {
+    content: ''; position: absolute;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: white; top: 2px; left: 2px;
+    transition: left 0.3s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+  .toggle.on::after { left: 24px; }
+
+  /* PROGRESS */
+  .progress-card {
+    background: var(--card); border-radius: 14px;
+    border: 1px solid var(--border); padding: 16px;
+    margin-bottom: 10px;
+  }
+  .progress-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .progress-label { font-size: 0.85rem; font-weight: 600; }
+  .progress-value { font-size: 0.85rem; color: var(--accent); font-weight: 600; }
+  .progress-bar-bg { height: 8px; background: var(--bg3); border-radius: 4px; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+
+  /* STATS */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .stat-card {
+    background: var(--card); border-radius: 14px;
+    border: 1px solid var(--border); padding: 16px;
+    text-align: center;
+  }
+  .stat-number { font-size: 2rem; font-weight: 700; }
+  .stat-label { font-size: 0.7rem; color: var(--text2); margin-top: 4px; }
+
+  /* NOTIFICATION BANNER */
+  .notif-banner {
+    position: fixed; top: 0; left: 0; right: 0;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white; padding: 14px 20px;
+    z-index: 500; transform: translateY(-100%);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+  .notif-banner.show { transform: translateY(0); }
+  .notif-title { font-size: 1rem; font-weight: 700; }
+  .notif-body { font-size: 0.8rem; opacity: 0.9; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--bg2); border-top: 1px solid var(--border);
+    display: flex; z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .bottom-btn {
+    flex: 1; padding: 12px 4px; background: none; border: none;
+    color: var(--text2); cursor: pointer; transition: all 0.2s;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .bottom-btn.active { color: var(--accent); }
+  .bottom-btn span:first-child { font-size: 1.2rem; }
+  .bottom-btn span:last-child { font-size: 0.6rem; font-weight: 500; }
+
+  /* INSTALL BANNER */
+  #install-banner {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border: 1px solid var(--accent); border-radius: 14px;
+    padding: 14px 16px; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  #install-banner .install-text { flex: 1; }
+  #install-banner .install-title { font-size: 0.85rem; font-weight: 600; }
+  #install-banner .install-sub { font-size: 0.75rem; color: var(--text2); }
+  #install-btn {
+    background: var(--accent); color: white;
+    border: none; border-radius: 8px; padding: 8px 14px;
+    font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .month-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(108,99,255,0.15); border: 1px solid rgba(108,99,255,0.3);
+    border-radius: 20px; padding: 4px 12px;
+    font-size: 0.75rem; color: var(--accent); font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  .pulse { animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:0.6 } }
+
+  .glow-text {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="logo-big">BK</div>
+  <div style="font-size:1.2rem;font-weight:600;color:var(--text);margin-top:4px;">Routine</div>
+  <div class="tagline">Bilal Khan • 6 Month Journey</div>
+  <div class="loader"><div class="loader-bar"></div></div>
+</div>
+
+<!-- NOTIFICATION BANNER -->
+<div class="notif-banner" id="notifBanner">
+  <div class="notif-title" id="notifTitle">🕌 Namaz ka waqt!</div>
+  <div class="notif-body" id="notifBody">Fajr Namaz — 4:50 AM</div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-logo">BK Routine</div>
+  <div>
+    <div class="header-day" id="headerDay">Monday</div>
+    <div class="header-date" id="headerDate">Loading...</div>
+  </div>
+</div>
+
+<!-- PAGES -->
+<div id="page-today" class="page active">
+  <div id="installBannerWrap"></div>
+
+  <div class="month-badge">
+    <span>📅</span>
+    <span id="monthBadge">Month 1 — Foundation</span>
+  </div>
+
+  <!-- Day Selector -->
+  <div class="day-selector" id="daySelector"></div>
+
+  <!-- Water Tracker -->
+  <div class="water-section">
+    <div class="water-header">
+      <div class="water-title">💧 Paani Tracker</div>
+      <div class="water-count" id="waterCount">0 / 16 glass</div>
+    </div>
+    <div class="water-glasses" id="waterGlasses"></div>
+    <div class="water-progress">
+      <div class="water-bar-bg"><div class="water-bar" id="waterBar" style="width:0%"></div></div>
+      <div class="water-label" id="waterLabel">0 ml / 3200 ml — 4 liter target</div>
+    </div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="section-title">⏰ Aaj ki Routine</div>
+  <div class="timeline" id="timeline"></div>
+</div>
+
+<div id="page-exercise" class="page">
+  <div class="section-title">💪 <span id="exerciseTitle">Exercise</span></div>
+  <div id="exerciseContent"></div>
+</div>
+
+<div id="page-diet" class="page">
+  <div class="section-title">🍽️ Diet Plan</div>
+  <div id="dietContent"></div>
+</div>
+
+<div id="page-alarms" class="page">
+  <div class="section-title">🔔 Alarms</div>
+  <p style="color:var(--text2);font-size:0.8rem;margin-bottom:16px;">App khuli ho to yeh alarms bajenge. Mobile ke liye notification permission do.</p>
+  <div id="alarmsContent"></div>
+</div>
+
+<div id="page-progress" class="page">
+  <div class="section-title">📊 Progress</div>
+  <div class="stats-grid" id="statsGrid"></div>
+  <div id="progressContent"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="bottom-btn active" onclick="showPage('today',this)">
+    <span>🏠</span><span>Aaj</span>
+  </button>
+  <button class="bottom-btn" onclick="showPage('exercise',this)">
+    <span>💪</span><span>Exercise</span>
+  </button>
+  <button class="bottom-btn" onclick="showPage('diet',this)">
+    <span>🍽️</span><span>Diet</span>
+  </button>
+  <button class="bottom-btn" onclick="showPage('alarms',this)">
+    <span>🔔</span><span>Alarms</span>
+  </button>
+  <button class="bottom-btn" onclick="showPage('progress',this)">
+    <span>📊</span><span>Progress</span>
+  </button>
+</div>
+
+<script>
+// ============ DATA ============
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DAYS_UR = ['Itwar','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+const SCHEDULE = [
+  { time:'04:00', label:'🌙 Tahajjud Namaz', sub:'4:00 - 4:15 AM', type:'namaz', alarm:true },
+  { time:'04:15', label:'🚿 Wuzu karo', sub:'Fresh wuzu', type:'other', alarm:false },
+  { time:'04:50', label:'🕌 Fajr Namaz', sub:'4:50 - 5:15 AM', type:'namaz', alarm:true },
+  { time:'05:15', label:'📖 Quran', sub:'15-20 minute', type:'quran', alarm:true },
+  { time:'05:35', label:'💪 Exercise', sub:'45 minute — din ke hisab se', type:'exercise', alarm:true },
+  { time:'06:20', label:'🚿 Nahao / Fresh ho', sub:'', type:'other', alarm:false },
+  { time:'06:45', label:'🍳 Breakfast', sub:'Ande + Roti + Doodh + Kela', type:'food', alarm:true },
+  { time:'07:00', label:'📺 YouTube — Record/Plan', sub:'Content banao', type:'youtube', alarm:true },
+  { time:'10:30', label:'☕ Rest + Paani', sub:'1 glass paani zaroor', type:'water', alarm:true },
+  { time:'10:45', label:'📺 Edit / Upload', sub:'Video edit karo', type:'youtube', alarm:false },
+  { time:'13:10', label:'🛑 Kaam band karo', sub:'Namaz ki taiyari', type:'other', alarm:true },
+  { time:'13:15', label:'🕌 Zuhr Namaz', sub:'1:15 - 1:30 PM', type:'namaz', alarm:true },
+  { time:'13:30', label:'🍽️ Lunch', sub:'Roti + Chicken/Daal + Salad', type:'food', alarm:true },
+  { time:'14:00', label:'😴 Rest / Qaylula', sub:'1-2 ghante', type:'sleep', alarm:false },
+  { time:'16:00', label:'📺 YouTube / Content', sub:'', type:'youtube', alarm:true },
+  { time:'17:40', label:'🛑 Kaam band karo', sub:'Namaz ki taiyari', type:'other', alarm:true },
+  { time:'17:45', label:'🕌 Asar Namaz', sub:'5:45 - 6:00 PM', type:'namaz', alarm:true },
+  { time:'18:00', label:'🚶 Walk / Stretching', sub:'Halki movement', type:'exercise', alarm:false },
+  { time:'18:30', label:'🍽️ Snack', sub:'Chane / Moongphali + Paani', type:'food', alarm:true },
+  { time:'18:45', label:'🛑 Sab band karo', sub:'Maghrib ki taiyari', type:'other', alarm:true },
+  { time:'18:50', label:'🕌 Maghrib Namaz', sub:'6:50 - 7:15 PM', type:'namaz', alarm:true },
+  { time:'19:15', label:'🍽️ Dinner', sub:'Roti + Daal/Sabzi + Doodh', type:'food', alarm:true },
+  { time:'20:45', label:'🛑 Sab band karo', sub:'Isha ki taiyari', type:'other', alarm:true },
+  { time:'20:50', label:'🕌 Isha Namaz', sub:'8:50 - 9:15 PM', type:'namaz', alarm:true },
+  { time:'21:15', label:'📝 Kal ka plan likho', sub:'Journal + trading plan', type:'other', alarm:true },
+  { time:'21:45', label:'😴 So jao', sub:'Neend zaroor puri karo', type:'sleep', alarm:true },
+];
+
+// Water schedule — 16 glasses (200ml each = 3200ml)
+const WATER_TIMES = [
+  '05:15','06:45','07:30','08:30','09:30','10:30',
+  '11:30','12:30','13:30','14:30','15:30','16:30',
+  '17:30','18:30','19:30','20:30'
+];
+
+const TYPE_COLORS = {
+  namaz: '#6c63ff', exercise: '#43e97b', food: '#f7971e',
+  water: '#38b2f7', youtube: '#ff4444', sleep: '#9b59b6',
+  quran: '#ffd700', other: '#9090b0'
+};
+
+const EXERCISES = {
+  Monday: {
+    title: '🔴 Monday — Chest & Triceps',
+    items: [
+      { name:'Normal Push-ups', muscle:'Chest + Triceps', sets:3, reps:'10' },
+      { name:'Wide Push-ups', muscle:'Outer Chest', sets:3, reps:'10' },
+      { name:'Diamond Push-ups', muscle:'Triceps + Inner Chest', sets:3, reps:'8' },
+      { name:'Chair Dips', muscle:'Triceps', sets:3, reps:'10' },
+      { name:'Slow Push-ups (3 sec)', muscle:'Full Chest', sets:2, reps:'8' },
+    ]
+  },
+  Tuesday: {
+    title: '🟠 Tuesday — Back & Biceps',
+    items: [
+      { name:'Towel Rows', muscle:'Back + Biceps', sets:3, reps:'12' },
+      { name:'Backpack Curls', muscle:'Biceps', sets:3, reps:'12' },
+      { name:'Superman Hold', muscle:'Lower Back', sets:3, reps:'12' },
+      { name:'Reverse Snow Angels', muscle:'Upper Back', sets:3, reps:'15' },
+    ]
+  },
+  Wednesday: {
+    title: '🟡 Wednesday — Legs',
+    items: [
+      { name:'Squats', muscle:'Thighs + Glutes', sets:4, reps:'20' },
+      { name:'Lunges', muscle:'Thighs + Glutes', sets:3, reps:'15 each' },
+      { name:'Calf Raises', muscle:'Calves', sets:4, reps:'25' },
+      { name:'Wall Sit', muscle:'Thighs', sets:3, reps:'45 sec' },
+      { name:'Glute Bridge', muscle:'Glutes + Lower Back', sets:3, reps:'20' },
+    ]
+  },
+  Thursday: {
+    title: '🟢 Thursday — Shoulders & Core',
+    items: [
+      { name:'Pike Push-ups', muscle:'Shoulders — V-Taper!', sets:3, reps:'10' },
+      { name:'Lateral Raises (Bottles)', muscle:'Side Deltoids', sets:3, reps:'15' },
+      { name:'Front Raises (Bottles)', muscle:'Front Deltoids', sets:3, reps:'15' },
+      { name:'Plank', muscle:'Full Core', sets:3, reps:'45 sec' },
+      { name:'Crunches', muscle:'Abs', sets:3, reps:'20' },
+      { name:'Leg Raises', muscle:'Lower Abs', sets:3, reps:'15' },
+    ]
+  },
+  Friday: {
+    title: '🔵 Friday — Full Body Cardio',
+    items: [
+      { name:'Jumping Jacks', muscle:'Full Body Warmup', sets:3, reps:'30' },
+      { name:'Burpees', muscle:'Full Body', sets:3, reps:'10' },
+      { name:'Mountain Climbers', muscle:'Core + Cardio', sets:3, reps:'20' },
+      { name:'High Knees', muscle:'Legs + Cardio', sets:3, reps:'30 sec' },
+      { name:'Plank', muscle:'Core', sets:3, reps:'45 sec' },
+    ]
+  },
+  Saturday: null,
+  Sunday: null,
+};
+
+const MEALS = [
+  {
+    icon:'🌅', title:'Breakfast', time:'6:45 AM',
+    items:['3 ande poore (yolk mat fekho)','2 roti gehun ki','1 glass doodh (full fat)','1 kela']
+  },
+  {
+    icon:'☀️', title:'Lunch', time:'1:30 PM',
+    items:['2 roti ya 1 bowl chawal','150g chicken ya 1 bowl daal','Salad — kheera, tamatar, pyaz, lemon','1 glass lassi (namkeen)']
+  },
+  {
+    icon:'🌤️', title:'Snack', time:'6:30 PM',
+    items:['Mutthi bhar ubale chane ya moongphali','1 glass paani with lemon']
+  },
+  {
+    icon:'🌙', title:'Dinner', time:'7:15 PM',
+    items:['2 roti','Daal ya sabzi','1 glass doodh sone se pehle']
+  },
+];
+
+const AVOID = ['Chips','Biscuits','Cold Drinks','Burger','Pizza','Samosa','Meethi Lassi','Maida Roti','Packaged Juice'];
+
+// ============ STATE ============
+let state = JSON.parse(localStorage.getItem('bkState') || '{}');
+if (!state.water) state.water = {};
+if (!state.sets) state.sets = {};
+if (!state.done) state.done = {};
+if (!state.alarms) state.alarms = {};
+if (!state.startDate) state.startDate = new Date().toISOString().split('T')[0];
+
+const saveState = () => localStorage.setItem('bkState', JSON.stringify(state));
+
+// ============ UTILS ============
+const todayKey = () => new Date().toISOString().split('T')[0];
+const timeToMin = t => { const [h,m]=t.split(':').map(Number); return h*60+m; };
+const nowMin = () => { const n=new Date(); return n.getHours()*60+n.getMinutes(); };
+
+function getMonthNumber() {
+  const start = new Date(state.startDate);
+  const now = new Date();
+  const diff = Math.floor((now - start) / (1000*60*60*24*30));
+  return Math.min(diff + 1, 6);
+}
+
+// ============ INIT ============
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('splash').style.opacity = '0';
+    setTimeout(() => document.getElementById('splash').style.display = 'none', 500);
+  }, 1800);
+
+  initHeader();
+  initDaySelector();
+  initTimeline();
+  initWater();
+  initExercise();
+  initDiet();
+  initAlarms();
+  initProgress();
+  requestNotifPermission();
+  setupPWAInstall();
+  startClock();
+  scheduleAlarms();
+});
+
+// ============ HEADER ============
+function initHeader() {
+  const now = new Date();
+  document.getElementById('headerDay').textContent = DAYS[now.getDay()];
+  document.getElementById('headerDate').textContent = now.toLocaleDateString('en-PK', {day:'numeric',month:'short',year:'numeric'});
+  const m = getMonthNumber();
+  const labels = ['','Foundation','Building','Progress','Strength','Definition','Victory'];
+  document.getElementById('monthBadge').textContent = `Month ${m} — ${labels[m]}`;
+}
+
+// ============ DAY SELECTOR ============
+let selectedDay = DAYS[new Date().getDay()];
+function initDaySelector() {
+  const wrap = document.getElementById('daySelector');
+  const today = DAYS[new Date().getDay()];
+  DAYS.forEach(day => {
+    const chip = document.createElement('div');
+    chip.className = 'day-chip' + (day === today ? ' today' : '') + (day === selectedDay ? ' active' : '');
+    chip.textContent = day.slice(0,3);
+    chip.onclick = () => {
+      selectedDay = day;
+      document.querySelectorAll('.day-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      initTimeline();
+      initExercise();
+    };
+    wrap.appendChild(chip);
+  });
+}
+
+// ============ TIMELINE ============
+function initTimeline() {
+  const wrap = document.getElementById('timeline');
+  wrap.innerHTML = '';
+  const now = nowMin();
+  const today = DAYS[new Date().getDay()];
+  const isToday = selectedDay === today;
+
+  SCHEDULE.forEach((item, i) => {
+    const itemMin = timeToMin(item.time);
+    const isDone = isToday && itemMin < now - 5;
+    const isCurrent = isToday && itemMin >= now - 30 && itemMin <= now + 30;
+
+    const row = document.createElement('div');
+    row.className = 'timeline-item';
+
+    const nextTime = SCHEDULE[i+1] ? SCHEDULE[i+1].time : '23:59';
+
+    row.innerHTML = `
+      <div class="timeline-time">${formatTime(item.time)}</div>
+      <div class="timeline-line">
+        <div class="timeline-dot" style="color:${TYPE_COLORS[item.type]};background:${TYPE_COLORS[item.type]}"></div>
+        <div class="timeline-connector"></div>
+      </div>
+      <div class="timeline-card ${isDone?'done':''} ${isCurrent?'current':''}" onclick="toggleDone(${i})">
+        <div class="card-accent" style="background:${TYPE_COLORS[item.type]}"></div>
+        <div class="card-title" style="padding-left:4px">${item.label}</div>
+        ${item.sub ? `<div class="card-sub" style="padding-left:4px">${item.sub}</div>` : ''}
+      </div>
+    `;
+    wrap.appendChild(row);
+  });
+}
+
+function formatTime(t) {
+  const [h,m] = t.split(':').map(Number);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const h12 = h > 12 ? h-12 : (h===0?12:h);
+  return `${h12}:${m.toString().padStart(2,'0')} ${ampm}`;
+}
+
+function toggleDone(i) {
+  const key = todayKey() + '_' + i;
+  state.done[key] = !state.done[key];
+  saveState();
+  initTimeline();
+}
+
+// ============ WATER ============
+function initWater() {
+  const wrap = document.getElementById('waterGlasses');
+  wrap.innerHTML = '';
+  const key = todayKey();
+  if (!state.water[key]) state.water[key] = 0;
+  const filled = state.water[key];
+
+  for (let i = 0; i < 16; i++) {
+    const g = document.createElement('div');
+    g.className = 'glass' + (i < filled ? ' filled' : '');
+    g.innerHTML = `<div class="glass-fill" style="height:${i<filled?'100%':'0%'}"></div><div class="glass-icon">${i<filled?'💧':'🥛'}</div>`;
+    g.onclick = () => {
+      state.water[key] = i < filled ? i : i + 1;
+      saveState();
+      initWater();
+    };
+    wrap.appendChild(g);
+  }
+
+  const pct = Math.round((filled/16)*100);
+  document.getElementById('waterBar').style.width = pct + '%';
+  document.getElementById('waterCount').textContent = filled + ' / 16 glass';
+  document.getElementById('waterLabel').textContent = `${filled*200}ml / 3200ml — 4 liter target`;
+}
+
+// ============ EXERCISE ============
+function initExercise() {
+  const wrap = document.getElementById('exerciseContent');
+  wrap.innerHTML = '';
+  const day = document.getElementById('page-exercise').classList.contains('active') ? selectedDay : selectedDay;
+  const ex = EXERCISES[selectedDay];
+
+  document.getElementById('exerciseTitle').textContent = selectedDay + ' — Exercise';
+
+  if (!ex) {
+    wrap.innerHTML = `<div class="rest-badge"><div style="font-size:2rem">😴</div><div style="font-size:1.1rem;margin-top:8px">REST DAY</div><div style="font-size:0.8rem;opacity:0.7;margin-top:4px">Aaj body ko rest do — recovery zaroori hai!</div></div>`;
+    return;
+  }
+
+  const title = document.createElement('div');
+  title.style.cssText = 'font-size:1rem;font-weight:700;margin-bottom:14px;color:var(--text)';
+  title.textContent = ex.title;
+  wrap.appendChild(title);
+
+  ex.items.forEach((item, ei) => {
+    const card = document.createElement('div');
+    card.className = 'exercise-card';
+    const sets = [];
+    for (let s = 0; s < item.sets; s++) {
+      const key = selectedDay + '_' + ei + '_' + s;
+      const done = state.sets[key];
+      sets.push(`<div class="set-chip ${done?'done':''}" onclick="toggleSet('${key}')">${done?'✓':''} Set ${s+1}: ${item.reps}</div>`);
+    }
+    card.innerHTML = `
+      <div class="exercise-header">
+        <div class="exercise-name">${item.name}</div>
+        <div class="exercise-muscle">${item.muscle}</div>
+      </div>
+      <div class="sets-row">${sets.join('')}</div>
+    `;
+    wrap.appendChild(card);
+  });
+}
+
+function toggleSet(key) {
+  state.sets[key] = !state.sets[key];
+  saveState();
+  initExercise();
+  updateProgress();
+}
+
+// ============ DIET ============
+function initDiet() {
+  const wrap = document.getElementById('dietContent');
+  wrap.innerHTML = '';
+
+  MEALS.forEach(meal => {
+    const card = document.createElement('div');
+    card.className = 'meal-card';
+    card.innerHTML = `
+      <div class="meal-header">
+        <div class="meal-icon">${meal.icon}</div>
+        <div><div class="meal-title">${meal.title}</div><div class="meal-time">${meal.time}</div></div>
+      </div>
+      <div class="meal-items">${meal.items.map(i=>`<div class="meal-item">${i}</div>`).join('')}</div>
+    `;
+    wrap.appendChild(card);
+  });
+
+  const avoidCard = document.createElement('div');
+  avoidCard.className = 'meal-card avoid-section';
+  avoidCard.innerHTML = `
+    <div class="avoid-title">❌ Yeh Bilkul Mat Khao</div>
+    <div class="avoid-chips">${AVOID.map(a=>`<div class="avoid-chip">${a}</div>`).join('')}</div>
+  `;
+  wrap.appendChild(avoidCard);
+
+  const waterCard = document.createElement('div');
+  waterCard.className = 'meal-card';
+  waterCard.innerHTML = `
+    <div class="meal-header"><div class="meal-icon">💧</div><div><div class="meal-title">Paani Schedule</div><div class="meal-time">Din mein 16 glass = 3.2 liter</div></div></div>
+    <div class="meal-items">${WATER_TIMES.map((t,i)=>`<div class="meal-item">Glass ${i+1} — ${formatTime(t)}</div>`).join('')}</div>
+  `;
+  wrap.appendChild(waterCard);
+}
+
+// ============ ALARMS ============
+const ALARM_LIST = [
+  { icon:'🌙', name:'Tahajjud Namaz', time:'04:00', key:'tahajjud' },
+  { icon:'🕌', name:'Fajr Namaz', time:'04:50', key:'fajr' },
+  { icon:'📖', name:'Quran Time', time:'05:15', key:'quran' },
+  { icon:'💪', name:'Exercise Start', time:'05:35', key:'exercise' },
+  { icon:'🍳', name:'Breakfast', time:'06:45', key:'breakfast' },
+  { icon:'📺', name:'YouTube Start', time:'07:00', key:'youtube1' },
+  { icon:'☕', name:'Paani Break', time:'10:30', key:'water1' },
+  { icon:'🕌', name:'Zuhr Namaz', time:'13:15', key:'zuhr' },
+  { icon:'🍽️', name:'Lunch', time:'13:30', key:'lunch' },
+  { icon:'📺', name:'YouTube Afternoon', time:'16:00', key:'youtube2' },
+  { icon:'🕌', name:'Asar Namaz', time:'17:45', key:'asar' },
+  { icon:'🍽️', name:'Snack', time:'18:30', key:'snack' },
+  { icon:'🕌', name:'Maghrib Namaz', time:'18:50', key:'maghrib' },
+  { icon:'🍽️', name:'Dinner', time:'19:15', key:'dinner' },
+  { icon:'🕌', name:'Isha Namaz', time:'20:50', key:'isha' },
+  { icon:'📝', name:'Kal ka Plan', time:'21:15', key:'plan' },
+  { icon:'😴', name:'So Jao', time:'21:45', key:'sleep' },
+];
+
+// Water alarms
+WATER_TIMES.forEach((t,i) => {
+  ALARM_LIST.push({ icon:'💧', name:`Paani Glass ${i+1}`, time:t, key:`water_${i}` });
+});
+
+function initAlarms() {
+  const wrap = document.getElementById('alarmsContent');
+  wrap.innerHTML = '';
+
+  ALARM_LIST.sort((a,b)=>timeToMin(a.time)-timeToMin(b.time)).forEach(alarm => {
+    if (!state.alarms[alarm.key] === undefined) state.alarms[alarm.key] = true;
+    const on = state.alarms[alarm.key] !== false;
+
+    const card = document.createElement('div');
+    card.className = 'alarm-card';
+    card.innerHTML = `
+      <div class="alarm-info">
+        <div class="alarm-icon">${alarm.icon}</div>
+        <div>
+          <div class="alarm-name">${alarm.name}</div>
+          <div class="alarm-time-text">${formatTime(alarm.time)}</div>
+        </div>
+      </div>
+      <div class="toggle ${on?'on':''}" onclick="toggleAlarm('${alarm.key}',this)"></div>
+    `;
+    wrap.appendChild(card);
+  });
+}
+
+function toggleAlarm(key, el) {
+  state.alarms[key] = !el.classList.contains('on');
+  el.classList.toggle('on');
+  saveState();
+}
+
+// ============ PROGRESS ============
+function initProgress() {
+  updateProgress();
+}
+
+function updateProgress() {
+  const sg = document.getElementById('statsGrid');
+  const pc = document.getElementById('progressContent');
+
+  const m = getMonthNumber();
+  const key = todayKey();
+  const waterGlasses = state.water[key] || 0;
+
+  // Count done tasks today
+  let doneTasks = 0;
+  SCHEDULE.forEach((_,i) => { if(state.done[key+'_'+i]) doneTasks++; });
+
+  sg.innerHTML = `
+    <div class="stat-card">
+      <div class="stat-number glow-text">${m}</div>
+      <div class="stat-label">Month Number</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" style="color:var(--water)">${waterGlasses}</div>
+      <div class="stat-label">Glass Paani Aaj</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" style="color:var(--accent3)">${doneTasks}</div>
+      <div class="stat-label">Tasks Done Aaj</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" style="color:var(--gold)">${Math.round((doneTasks/SCHEDULE.length)*100)}%</div>
+      <div class="stat-label">Aaj ki Progress</div>
+    </div>
+  `;
+
+  const goals = [
+    { label:'💧 Paani (Aaj)', value: Math.round((waterGlasses/16)*100), color:'#38b2f7' },
+    { label:'✅ Tasks (Aaj)', value: Math.round((doneTasks/SCHEDULE.length)*100), color:'#43e97b' },
+    { label:'📅 6 Month Journey', value: Math.round(((m-1)/6)*100), color:'#6c63ff' },
+  ];
+
+  pc.innerHTML = goals.map(g => `
+    <div class="progress-card">
+      <div class="progress-header">
+        <div class="progress-label">${g.label}</div>
+        <div class="progress-value">${g.value}%</div>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar" style="width:${g.value}%;background:${g.color}"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============ NOTIFICATIONS ============
+async function requestNotifPermission() {
+  if ('Notification' in window && Notification.permission === 'default') {
+    await Notification.requestPermission();
+  }
+}
+
+function showBanner(title, body) {
+  const banner = document.getElementById('notifBanner');
+  document.getElementById('notifTitle').textContent = title;
+  document.getElementById('notifBody').textContent = body;
+  banner.classList.add('show');
+  setTimeout(() => banner.classList.remove('show'), 4000);
+}
+
+function scheduleAlarms() {
+  setInterval(() => {
+    const now = new Date();
+    const h = now.getHours().toString().padStart(2,'0');
+    const m = now.getMinutes().toString().padStart(2,'0');
+    const timeStr = h + ':' + m;
+
+    ALARM_LIST.forEach(alarm => {
+      if (alarm.time === timeStr && state.alarms[alarm.key] !== false) {
+        showBanner(alarm.icon + ' ' + alarm.name, formatTime(alarm.time));
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification('BK Routine — ' + alarm.name, {
+            body: formatTime(alarm.time),
+            icon: '/icon.png'
+          });
+        }
+        // Sound
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.frequency.value = alarm.key.includes('namaz')||alarm.key.includes('fajr')||alarm.key.includes('zuhr')||alarm.key.includes('asar')||alarm.key.includes('maghrib')||alarm.key.includes('isha') ? 880 : 660;
+          gain.gain.setValueAtTime(0.3, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1);
+          osc.start(); osc.stop(ctx.currentTime + 1);
+        } catch(e) {}
+      }
+    });
+  }, 30000); // check every 30 seconds
+}
+
+// ============ CLOCK ============
+function startClock() {
+  setInterval(() => {
+    initHeader();
+    if (document.getElementById('page-today').classList.contains('active')) {
+      initTimeline();
+    }
+    if (document.getElementById('page-progress').classList.contains('active')) {
+      updateProgress();
+    }
+  }, 60000);
+}
+
+// ============ PWA INSTALL ============
+let deferredPrompt;
+function setupPWAInstall() {
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    const wrap = document.getElementById('installBannerWrap');
+    wrap.innerHTML = `
+      <div id="install-banner">
+        <div class="install-text">
+          <div class="install-title">📱 Mobile mein Install karo</div>
+          <div class="install-sub">BK Routine ko apne phone par save karo</div>
+        </div>
+        <button id="install-btn" onclick="installApp()">Install</button>
+      </div>
+    `;
+  });
+}
+
+async function installApp() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const result = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('installBannerWrap').innerHTML = '';
+  }
+}
+
+// Register SW
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+// ============ NAVIGATION ============
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.bottom-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+
+  if (name === 'exercise') initExercise();
+  if (name === 'progress') updateProgress();
+}
+</script>
+</body>
+</html>
